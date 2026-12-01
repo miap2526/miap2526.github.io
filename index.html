@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artist Name</title>
+
+  <!-- =====================================================================
+     🗺  어디가 무엇인지 (Ctrl/⌘ + F 로 [번호]를 검색하세요)
+     ---------------------------------------------------------------------
+     [1] 작가 이름 · 메인 페이지
+     [2] 오른쪽 공통 인덱스 (지금은 비워 둠)
+     [3] ABOUT : CV / 소개글 / 외부 링크
+     [4] WORKS : 작업 목록, 작업별 이미지·글·오른쪽 인덱스(related)
+     [5] PROJECTS
+     [6] 디자인 값 : 색, 크기, 가장자리 번짐, 흐린 선, 글로우
+     [7] 상단 메뉴      [8] 좌·우 컬럼 정렬      [9] Works·Projects 가운데 본문
+     [10] 흰 배경 · 흐린 선 · 상단 그라데이션      [11] 오른쪽 글로우
+     [12] 모바일
+     ---------------------------------------------------------------------
+     ➕ 작업별 오른쪽 인덱스 추가 방법 : 해당 작업의 related 안에 한 줄씩
+         related: [
+           { label: "Video (YouTube)", url: "https://youtu.be/..." },   // 클릭하면 열리는 링크
+           { label: "작품 PDF", url: "files/work.pdf" },                  // 폴더 안의 파일
+           { label: "2025 전시, 장소", url: "" }                           // url 이 "" 이면 글자만 표시
+         ]
+       항목 사이에는 쉼표(,)가 필요합니다. 표시할 것이 없으면 related: []
+     ===================================================================== -->
+
+  <!-- =====================================================================
+     ✏️  CONTENT — 내용은 여기(SITE)만 수정하면 됩니다.
+     ---------------------------------------------------------------------
+     • 이미지/영상 파일은 index.html 옆 폴더(예: images/, videos/)에 넣고
+       경로만 적어주세요.  예) src: "images/work01.jpg"
+     • src 를 비워두면("") 와이어프레임처럼 빈 박스(placeholder)로 보입니다.
+     • 미디어 종류(type):
+         { type: "image",   src: "images/a.jpg", alt: "설명" }
+         { type: "image",   src: "images/a.jpg", ratio: "16/9", fit: "cover" }  // 모두 같은 크기로(가장자리가 잘릴 수 있음)
+         { type: "video",   src: "videos/a.mp4", poster: "images/a.jpg" }
+         { type: "vimeo",   id: "123456789" }
+         { type: "youtube", id: "dQw4w9WgXcQ" }
+         { type: "book",    folder: "photograpy/폴더명", count: 38, ratio: "297/210", title: "제목", label: "클릭하여 '제목' 보러가기" }  // 사진집(페이지 이미지 p-01.jpg…)
+         { type: "embed",   src: "https://..." }   // 기타 iframe
+       ratio: "16/9" 처럼 비율을 지정할 수 있습니다(영상·빈 박스에 적용).
+     • 텍스트(text)는 문단 배열입니다. <a>, <em>, <br> 등 HTML 사용 가능.
+     • 작업을 추가하려면 works / projects 배열에 { ... } 블록을 복사해
+       붙여넣고 slug(주소용 영문 id)만 겹치지 않게 바꿔주세요.
+     ===================================================================== -->
+  <script>
+    const SITE = {
+      /* ========== [1] 작가 이름 · 메인 페이지 ========== */
+      artist: "Artist Name",          // 브라우저 탭 제목
+
+      /* ---------- 메인 페이지 ---------- */
+      home: {
+        // media 를 비워두면 동심원 그래픽이 표시됩니다.
+        // 이미지/영상으로 바꾸려면 예) media: { type: "video", src: "videos/main.mp4" }
+        media: null
+      },
+
+      /* ========== [2] 오른쪽 공통 인덱스 ==========
+         모든 Works / Projects 페이지에 똑같이 보이는 목록입니다. 지금은 비워 둠.
+         다시 쓰려면 [] 안에 아래 모양으로 적으세요.
+         { heading: "Links", items: [ { label: "Instagram", url: "https://instagram.com/..." } ] }  */
+      index: [],
+
+      /* ========== [3] ABOUT ========== */
+      about: {
+        cv: [   // 왼쪽 CV — 그룹별로 간격이 생깁니다
+          {
+            heading: "Education", items: [
+              "20XX  MFA, University Name",
+              "20XX  BFA, University Name"
+            ]
+          },
+          {
+            heading: "Selected Exhibitions", items: [
+              "2026  Exhibition Title, Venue, City",
+              "2025  Exhibition Title, Venue, City",
+              "2024  Exhibition Title, Venue, City",
+              "2023  Exhibition Title, Venue, City"
+            ]
+          },
+          {
+            heading: "Awards & Residencies", items: [
+              "2025  Award / Residency Name"
+            ]
+          }
+        ],
+        intro: [  // 가운데 소개글
+          "작가 소개글이 들어가는 자리입니다. 작업의 관심사와 방법론, 주요 주제를 두세 문단으로 적어주세요.",
+          "두 번째 문단. 텍스트 안에 <a href='#'>링크</a>도 넣을 수 있습니다."
+        ],
+        // 소개글 아래 이미지 콜라주: width(너비 %), x(왼쪽 여백 %), y(위로 겹치는 정도, 음수일수록 위로)
+        images: [
+          { type: "image", src: "", label: "이미지", ratio: "16/10", width: 46, x: 52, y: 0 },
+          { type: "image", src: "", label: "이미지", ratio: "3/4", width: 22, x: 24, y: -14 }
+        ],
+        links: [  // 오른쪽 외부 링크
+          { label: "Instagram", url: "https://instagram.com/" },
+          { label: "Vimeo", url: "https://vimeo.com/" },
+          { label: "mia.jiinpark@gmail.com", url: "" },
+        ]
+      },
+
+      /* ========== [4] WORKS (왼쪽: 제목 목록 / related: 오른쪽 인덱스) ========== */
+      works: [
+        {
+          slug: "echoing-frame",
+          title: "ECHOING FRAME",
+          year: "2025",
+          info: "Single-channel video, color, sound, 25'",
+          media: [
+            { type: "image", src: "echoingframe/EF_1.jpg", label: "", ratio: "16/9" }
+          ],
+          text: [
+            "상연되는 모든 것이 사례의 규칙들과 그 잉여들을 반복적으로 제시한다.<br>이때 카메라는 그에 대한 판정의 생성과 소멸이 운동을 겨루는 ‘장’이면서, 스크린 내외부의 존재를 상영 가능케 하는 기술적 매개가 된다.",
+            "밖에선 경기가 한참이다. 그것은 무한한 삶이라는 연역적 세계의 불가해한 개념을 실현시키는 동시에 또 삭제한다.<br>이는 현재의 공간으로서 전환된 카메라 속에서 포착된다."
+          ],
+          related: [
+            { label: "Video (YouTube)", url: "https://youtu.be/H6ctHtdVibY" }
+          ]
+        },
+        {
+          slug: "yesterdays-sun",
+          title: "어제의 해와 쿼드리벳 엔스",
+          year: "2025",
+          info: "퍼포먼스 / 스크린 (60' / 60')",
+          media: [{ type: "image", src: "", label: "이미지", ratio: "16/9" }],   // ← 이미지 파일이 생기면 src 에 경로를 넣어주세요
+          text: [
+            "팀 댄스동아리는 전시가 진행되는 기간동안 매일 다른 장소에 방문하여 춤을 추고, 같은 시각 전시장에선 전날에 녹화한 현장의 장면이 상영된다. 가깝거나 낯선 사람들이 취하는 몸짓의 조합으로 만들어 진 그들의 춤은 날마다 변주하며 우연의 순간들을 만들어낸다. 일상의 장면이 춤이 되었을 때, 춤은 우리에게 어느것도 제시하지 않고 무명의 사건이 되어 당신과 마주 설 수 있는 장소를 마련한다.",
+            "팀 댄스동아리 : 김산, 김예나, 박지인, 임나희"
+          ],
+          related: [
+            { label: "Eat & Dance Club (YouTube)", url: "https://www.youtube.com/@eatndanceclub" }
+          ]
+        },
+        {
+          slug: "we-film",
+          title: "⟨우리는 우리가 세계의 가장 아름다운 곳에 살고있다는 것을 분명히 알고있다⟩<br>영화",
+          year: "2024",
+          info: "3부작 중 3 · 영화, 14' 26''",
+          media: [
+            { type: "image", src: "weF/weF_1.png", label: "", ratio: "16/9", fit: "cover" },
+            { type: "image", src: "weF/weF_2.png", label: "", ratio: "16/9", fit: "cover" },
+            { type: "image", src: "weF/weF_3.png", label: "", ratio: "16/9", fit: "cover" },
+            { type: "image", src: "weF/weF_4.png", label: "", ratio: "16/9", fit: "cover" }
+          ],
+          text: [
+            "",
+            "감독 / 연출 : 곽시연, 박지인<br>촬영 : 임은주<br>배우 : 손여울, 곽시연, 박종호"
+          ],
+          related: [
+            { label: "Video (YouTube)", url: "https://youtu.be/72huUj9vVHA?si=12IDpVMLvcjXAQ0F" }
+          ]
+        },
+        {
+          slug: "we-documentary",
+          title: "⟨우리는 우리가 세계의 가장 아름다운 곳에 살고있다는 것을 분명히 알고있다⟩<br>다큐멘터리",
+          year: "2024",
+          info: "3부작 중 2 · 다큐멘터리, 5' 29''",
+          media: [
+            { type: "image", src: "weD/we_1.png", label: "", ratio: "16/9" },
+            { type: "image", src: "weD/we_2.png", label: "", ratio: "16/9" }
+          ],
+          text: [
+            "다큐멘터리는 최종 목표는 ‘진실’ 을 기록하는 것이다. 하지만 개인의 주관적 시선을 거쳐 카메라로, 카메라에서 저장공간, 저장공간에서 프로그램으로 …<br>송출되는 모니터까지 도달하는 데에 생략과 선택이 불가피하다. 그리고 그것은 픽션의 가능성을 열어 놓는다. 그곳에서 그나마 편집될 가능성이 적은 진실은 픽션 밖에서 터져나오는 언어와, 단지 존재하는 공간이 있을 것이다.",
+            "픽션 밖으로 튀어나오는 언어와 동시에 단지 존재하는 공간이 이미 이야기하고 있을지 모르는 진실은 무엇인가.<br>그 진실마저 다시 픽션안으로 스며들어가는 흐름, 그 진실을 포착 하고자 한다.",
+            "",
+            "감독 / 각본 / 연출 : 박지인<br>카메라 감독 / 조연출 : 곽시연<br>배우 : 손여울, 곽시연, 박지인"
+          ],
+          related: [
+            { label: "Video (YouTube)", url: "https://youtu.be/xgr4jUhveVE?si=hVLJYv7JvqebFNch" },
+          ]
+        },
+        {
+          slug: "we-prformence",
+          title: "⟨우리는 우리가 세계의 가장 아름다운 곳에 살고있다는 것을 분명히 알고있다⟩<br>연극 퍼포먼스",
+          year: "2024",
+          info: "3부작 중 1 · 연극 퍼포먼스, 60'",
+          media: [
+            { type: "image", src: "weP_1.png", label: "", ratio: "16/9" },
+           // { type: "image", src: "", label: "", ratio: "16/9" }
+          ],
+          text: [
+            "사회적 주체와 내면적 주체의 싸움, 그 과정은 가히 자기파괴적이며 사회성(윤리/도덕의식)을 반하기도 한다. 양극단에서부터 부딪히는 주체의 싸움 속에서 기억해야만 하는 것들을 수없이 망각하나, 그럼에도 불구하고 잊지 않고자 하는 건망증적인 저항으로 드러내기로 진행한다.",
+            "여기서 사회는 외부의 것이 아니다. 내부의 단단한 신체이다. 그렇기 때문에 그 싸움은 절대적 적이 존재하지 않는, 스스로의 벌어지는 일이다. 때문에 외부적인 강제 삭제가 아닌, 안에서 일어나는 건망증과의 싸움. 자발적 복종과의 싸움.",
+            "연극 속 배우와 관객 속 나레이션의 침투로 공연 중, 정체를 알 수 없는 질감만이 무대를 채우며 각각의 요소들은 그 자체로 하나의 자기지시적인 이미지가 된다. 표현매체 간의 위계, 또는 유기적 연관성 속에서 뚜렷한 존재감을 갖게 되는 순간을 만들어보고자 한다.",
+            "감독 / 각본 / 연출 : 박지인<br>카메라 감독 / 조연출 : 곽시연<br>배우 : 손여울, 곽시연, 박지인"
+          ],
+          related: [
+            { label: "연극 연출 전개도 (스코어, 대사)", url: "https://drive.google.com/file/d/187IA0PetgVapE9OtdVM2yEN9qjgxCN9v/view?usp=share_link" }
+          ]
+        },
+        {
+          slug: "zero-eulo",
+          title: "⟪(0)으로⟫",
+          year: "2024",
+          info: "Single-channel video, color, sound, 7' 20''",
+          media: [
+            { type: "image", src: "(0)/0_1.png", label: "", ratio: "16/9" },
+            { type: "image", src: "(0)/0_2.png", label: "", ratio: "16/9" }
+          ],
+          text: [
+            "번역의 반복적이고 불가피한 작용. 대상의 본질에 대한 불필요한 찌꺼기를 제거하기보다는 기표에 어울리는 섬유 유연제나 찾고 있나. 그렇게 새로운 언어의 항으로. 계속해서 시간의 경계를 횡단한다면, 또다시 다른 문자로는 온전히 번역할 수 없는 기의를 만들어 낸다."
+          ],
+          related: [
+            { label: "Video (YouTube)", url: "https://youtu.be/oe6dZ7GK7u4?si=WIiFLSFDA8dneGQB" }
+          ]
+        },
+        {
+          slug: "chimera",
+          title: "키메라",
+          year: "2024",
+          info: "film, 25'",
+          media: [{ type: "image", src: "", label: "이미지", ratio: "16/9" }],   // ← 이미지 파일이 생기면 src 에 경로를 넣어주세요
+          text: [
+            "눈먼 이들은 앞을 잃기 전 자신들이 봤던 모든 기억속에 살고 있다. 그들이 생각하는 어린 나무라고 봤던 것 들은 그들의 어릴 적 기억의 그 작은 나무이다. 그들이 느끼는 땅은 더 깊고 어두우며 앞에 서 있는 이가 악한 이라고 의심할 수 없었다.",
+            "각본 / 연출 : 박종호, 박지인<br>사운드 테크 : 조하영<br>촬영 : 김혜미, 민서진<br>소품 / 의상 제작 : 박소연"
+          ],
+          related: []
+        },
+        {
+          slug: "work-03", title: "It Always Says Where", year: "2023", info: "사진 시리즈",
+          media: [{ type: "book", folder: "photograpy/photograpy_image/It_Always_Says_Where", count: 29, ratio: "16/9", title: "It Always Says Where", label: "클릭하여 'It Always Says Where' 보러가기" }],
+          text: ["작업 설명 텍스트."], related: []
+        },
+        {
+          slug: "work-02", title: "There Is No Here", year: "2023", info: "사진 시리즈",
+          media: [{ type: "book", folder: "photograpy/photograpy_image/There_Is_No_Here", count: 38, ratio: "297/210", title: "There Is No Here", label: "클릭하여 'There Is No Here' 보러가기" }],
+          text: ["작업 설명 텍스트."], related: [{ label: "Related link", url: "#" }]
+        },
+        {
+          slug: "janggi-jeok",
+          title: "장기'적",
+          year: "2022",
+          info: "Single-channel video, color, sound, 4'58''",   // 재료·크기·러닝타임 등 (선택)
+          media: [
+            { type: "image", src: "multi/multi_1.png", label: "", ratio: "16/9" },
+            { type: "image", src: "multi/multi_2.png", label: "", ratio: "16/9" }
+          ],
+          text: [
+            "기계가 오직 보행 기구적 물질성에서 끝나는 것이 아닌 하나의 오감으로써 ‘장기’의(organ) 확장으로 이어지기를 실험해 보려 한다. 기술을 단지 연산적 광범위한 지반의 데이터로써가 아닌 인간과 기계의 융합적 코드, 접점으로 확장되는 2D와 3D 사이의 무수한 사이 길의 방향성과 감각들을 들쳐내 보는 놀이는, 정보이기 이전에 감각적 경험으로써 제시되어야 할지도 모르겠다, 본 작업은 스크린 속 감각(정보)이 그곳에서 머무르고 끝나는 것이 아닌, 평면의 안쪽에서 감각되는 동시에 밖으로, 양 방향적으로 경험되기를 살펴본다. 이가 오직 현재의 정보와 그를 받아들이는 주체가 되는 과정 안에서 맹목적인 굴레 안으로 빠지지 않고 보다 ‘장기’적(long term)으로 서로의 공명함 이어가기를."
+
+          ],
+          related: [ // 오른쪽: 해당 작업 관련 인덱스
+            { label: "Exhibition view", url: "#" },
+            { label: "Full video (Vimeo)", url: "#" },
+            { label: "Press", url: "#" }
+          ]
+        }
+      ],
+
+      /* ========== [5] PROJECTS (왼쪽: 썸네일 + 제목) ========== */
+      projects: [
+        {
+          slug: "jungan-art",
+          title: "⟪중간예술 프로젝트⟫",
+          year: "2025",
+          thumb: "",
+          info: "",
+          media: [{ type: "image", src: "", label: "이미지", ratio: "16/9" }],
+          text: [
+            "본 프로젝트는 매주 <온/오프라인 오픈 회의>를 진행하며 서로의 작업을 공유하고 피드백을 나누며 작업 과정의 고민과 또한 매주 새로운 주제를 선정하여 예술과 작업자로서 지속 가능한 장에 대한 대담을 진행하는 교류의 장을 만들었다. 이때 나눈 대담은 차후 본 ‘전시 웹페이지’에 기제되며 작업과 전시, 그리고 그 이후에 대한 현실적이고도 사적이며 공적인 대화들의 진행 과정을 공유하고, 이가 이러한 지속가능성을 더 많은 공간들 사이로 확장되어 교류 되기를 바라는 취지로 관객에게 공유되었다.",
+            "또한 전시가 끝난 이후 각 참여 작가들의 이번 프로젝트 ‘후기’를 모은 책자를 이번 전시 ‘도록’으로 제작하였다. 작업에 관한 소개는 오직 판플렛에만 기제되어있었으며, 차후에도 유일하게 남아있는 전시 도록에는 그들의 후기만 담겨있는 것이다. 이는 전시 오픈날 <발간회>라는 이름으로 관객과 참여자들이 모여 전시 소개와 이후 30여명과 함께 ‘도슨트’를 진행하였다."
+          ],
+          related: [
+           // { label: "공간팀 운영 파일", url: "https://drive.google.com/drive/folders/16pBoS6spShJoDHaSNwg5vPW91WLX5z9-?usp=share_link" }
+          ]
+        },
+        {
+          slug: "bungee-jump",
+          title: "번지점프 — 비평 플랫폼",
+          year: "2024–",
+          thumb: "",
+          info: "비평 플랫폼",
+          media: [   // ← 웹페이지 캡처 이미지가 생기면 src 에 경로를 넣어주세요
+            { type: "image", src: "", label: "메인 페이지", ratio: "16/9" },
+            { type: "image", src: "", label: "익명의 투고자들의 글 리스트", ratio: "16/9" },
+            { type: "image", src: "", label: "해외 논문 번역 리스트", ratio: "16/9" },
+            { type: "image", src: "", label: "자체 연구 프로젝트", ratio: "16/9" }
+          ],
+          text: [
+            "번지점프는 2024년 9월에 모여 12월 런칭과 더불어 베타 서비스를 제공하였고, 다음해 2025년 3월 정식 오픈하였다. 현재는 운영진 개편과 함께 웹사이트와 진행하는 섹션 리뉴얼 준비를 위해 잠정 중단 중이다.",
+            "기획 배경<br>장소로서의 플랫폼이 어떻게 비평이라는 것을 넓히는가? 이전의 비평의 장으로서 현 담론장이 움직이지 않게 되는 구조적 메커니즘을 파악하며 지금, 보다 새로운 유효함을 구축하는 이들을 목격할 ‘장치’가 필요하다.",
+            "개요<br>존재하던 비평의 ‘형식’으로서의 위상을 퇴고하고, 개인이라는 신화와 저자성을 폐지하며 이를 ‘익명’의 커뮤니티로 지금보다 새로운 유효함을 구축한다. 투고자들은 자신의 비평의 텍스트를 본 플렛폼에 자유롭게 업로드 할 수 있으며. 단, 오로지 익명의 닉네임을 사용하여 가능하다. 이는 운영자 또한 마찬가지이다. 플렛폼의 구조는 그 어떤 좋아요와 네임드를 드러내는 구조를 파괴하는 것에 전적으로 심여를 기울인다.",
+            "기획자-운영자는 <자체 연구 프로젝트>를 통해 담론들을 더 세밀하게 살펴보고 기록화한다. <자체 연구 프로젝트>는 다양한 담론과 예술에 그치지 않고 다양한 분야의 자료들을 리서치하고 아카이브하며, 새로운 연구의 논의와 비평적 사고를 확장하려한다. 이는 극장과 전시장으로 사람들을 부를 방법을 모색하는 것이라기 보다도, 오히려 보다 예술이 다른 형식으로 관객을 만날 수 있는 방법을 찾아내는 것에 있다. 또한 한국까지 유입되지 못한 <해외 예술 논문 번역>하여 유통하며, 다양한 담론들이 야기될 수 있도록 제공한다. 한국에 아직 번역되지 않은 해외의 논문들이 번역되어 페이지에 게시되며, 번역될 논문의 주제는 매달 바뀐다. 모든 저작권은 원문 저자에게 귀속되어 있으며, 상업적 사용은 불가하다.",
+            "번지점프는 비평의 형식을 제한하지 않으며, 비평으로서의 가능성을 모색하는 모든 주체들의 참여로 이루어집니다. 익명을 통해 발행된 글들은 단지 저자의 소유물과 표현이 아닌, 진실과 담론을 생산하는 주체로 함께 합니다. 이러한 텍스트들이 구성한 다차원적인 공간 안에서, 독자들은 자신만의 경로를 따라 유영하며 다양한 질문과 가능성을 만나게 됩니다.",
+            "현재까지 진행된 섹션<br><br>비평 웹진<br>작가, 각 분야의 전문가, 신진 비평가, 예술 애호가, 혹은 그저 글 쓰는 것이 취미인 사람. 모두가 우리 플랫폼의 비평가입니다. 비평의 주제는 자유이며, 이미 게시된 텍스트에 대한 메타비평 또한 가능합니다. 게시의 조건은 하나, 자신의 필명을 함께 게재할 것 그 외에는 자신에 대한 어떠한 정보도 게재하지 말 것.<br><br>해외 논문 번역<br>한국에 번역되지 않은 해외의 논문들이 번역되어 페이지에 게시됩니다. 논문의 주제는 매달 바뀌며 이는 독자들과의 새로운 만남을 촉발합니다.<br><br>자체 연구 프로젝트<br>번지점프의 운영진은 분기별로 새로운 주제를 탐구하는 프로젝트를 진행하여 웹진에 공유합니다. 이는 예술 밖에 있지만 예술이 경유되어지는 담론들을 독자들과 공유하고, 비평의 가능성을 함께 모색하기 위함입니다.<br><br>굿즈<br>서로 모르는 익명의 이용자들이 오프라인에서도 네트워크를 구성할 수 있도록. 연결될 수 있는 실마리를 제공합니다."
+          ],
+          related: []
+        }
+      ]
+    };
+  </script>
+  <!-- ============================ /CONTENT ============================ -->
+
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    /* =====================================================================
+     ✏️  [6] DESIGN — 디자인 값은 여기(:root)만 수정하면 됩니다.
+     =====================================================================
+
+     ── 색상 ─────────────────────────────────────────────────────────── */
+    :root {
+      --bg: #3312ff;
+      /* 배경색 */
+      --fg: #ffffff;
+      /* 기본 텍스트 색 */
+      --active: #000000;
+      /* 선택된 항목 색 */
+      --index: #1a0d86;
+      /* INDEX 텍스트 고정 색 */
+      --rule: #ffffff;
+      /* 세로 구분선 색 */
+      --hair: rgba(255, 255, 255, .55);
+      /* 얇은 가로선 색 */
+
+      /* ── 레이아웃 ──────────────────────────────────────────────────── */
+      --side: clamp(220px, 16vw, 340px);
+      /* 좌·우 컬럼 너비 (WORKS·INDEX 위치 기준) */
+      --head: 12.4vh;
+      /* 상단 헤더 높이 */
+      --foot: 5.4vh;
+      /* 컬럼 하단 여백 */
+      --col-pad-top: 72px;
+      /* 좌·우 컬럼 상단 안쪽 여백 */
+      --col-pad-side: 36px;
+      /* 좌·우 컬럼 좌우 안쪽 여백 */
+
+      /* ── 흰 무대 (Works · Projects 가운데) ─────────────────────────── */
+      --edge-out: 44px;
+      /* 흰 영역이 좌우 바깥으로 번지는 폭 */
+      --edge-soft: 76px;
+      /* 좌우 가장자리가 흐려지는 전체 폭 (클수록 부드러움) */
+      --fade-up: 40px;
+      /* 파랑→흰색 : 상단 메뉴 경계선보다 위로 번지는 폭 */
+      --fade-down: 32px;
+      /* 파랑→흰색 : 상단 메뉴 경계선보다 아래로 번지는 폭 */
+      --top-blur: 6px;
+      /* 이미지가 위로 사라질 때의 흐림 정도 */
+      --line-end: 14%;
+      /* About 양쪽 선의 위·아래 끝이 사라지는 길이 */
+      --glow: 0 0 6px rgba(255, 255, 255, .75), 0 0 16px rgba(255, 255, 255, .45);
+      /* 오른쪽 목록 글자 글로우 (끄려면 none) */
+
+      /* ── 폰트 ──────────────────────────────────────────────────────── */
+      --nav-font: "Copperplate", "Copperplate Gothic Bold", "Copperplate Gothic", "Cormorant SC", Georgia, serif;
+      --body-font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --nav-size: clamp(15px, 1.45vw, 22px);
+      /* 상단 내비 WORKS·PROJECTS·ABOUT 크기 */
+      --index-size: clamp(17px, 1.65vw, 26px);
+      /* 상단 내비 INDEX 크기 */
+      --body-size: 15px;
+      /* 본문 기본 글자 크기 */
+      --line-h: 1.7;
+      /* 기본 줄 간격 */
+
+      /* ── Works · Projects 본문 ─────────────────────────────────────── */
+      --detail-max: 1400px;
+      /* Works·Projects 가운데 이미지+텍스트 최대 너비 */
+      --detail-side: 3.5%;
+      /* 가운데 칸 좌우 여백 (작을수록 이미지가 커짐) */
+      --detail-text-size: 16px;
+      /* Works·Projects 설명 글자 크기 */
+      --media-gap: 24px;
+      /* 이미지 사이 간격 */
+
+      /* ── ABOUT 소개글 ───────────────────────────────────────────────── */
+      --intro-width: 70%;
+      /* 소개글 칸 너비 (전체 대비 %) */
+      --intro-line-h: 1.9;
+      /* 소개글 줄 간격 */
+      --intro-gap: 1.6em;
+      /* 소개글 문단 사이 간격 */
+    }
+
+    /* ================================================================== */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--body-font);
+      font-size: var(--body-size);
+      line-height: var(--line-h);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img,
+    video,
+    iframe {
+      display: block;
+      width: 100%;
+      border: 0;
+    }
+
+    /* ---------- 전체 3단 그리드 ---------- */
+    .site {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: var(--side) 1fr var(--side);
+      grid-template-rows: var(--head) 1fr;
+    }
+
+    /* ========== [7] 상단 메뉴 ========== */
+    header {
+      grid-column: 1 / -1;
+      position: relative;
+      /* 자식 absolute 기준 */
+    }
+
+    /* WORKS: 왼쪽 컬럼(--side) 중앙 고정 */
+    header .nav[data-nav="works"] {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 0;
+      width: var(--side);
+      text-align: center;
+    }
+
+    /* INDEX: 오른쪽 컬럼(--side) 중앙 고정 */
+    header .nav-index {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 0;
+      width: var(--side);
+      text-align: center;
+    }
+
+    /* PROJECTS: WORKS~INDEX 사이를 3등분, 1/3 지점 */
+    header .nav[data-nav="projects"] {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--side) / 2 + (100% - var(--side)) / 3);
+      transform: translate(-50%, -50%);
+    }
+
+    /* ABOUT: WORKS~INDEX 사이를 3등분, 2/3 지점 */
+    header .nav[data-nav="about"] {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--side) / 2 + (100% - var(--side)) * 2 / 3);
+      transform: translate(-50%, -50%);
+    }
+
+    .nav {
+      font-family: var(--nav-font);
+      font-weight: 700;
+      font-variant: small-caps;
+      text-transform: none;
+      font-size: var(--nav-size);
+      letter-spacing: .09em;
+      color: var(--fg);
+      transition: color .25s;
+    }
+
+    .nav:hover {
+      opacity: .75;
+    }
+
+    .nav.active {
+      color: var(--active);
+    }
+
+    .nav-index {
+      font-family: var(--body-font);
+      font-weight: 400;
+      font-size: var(--index-size);
+      letter-spacing: 0;
+      color: var(--index);
+      font-variant: normal;
+    }
+
+    /* ---------- 컬럼 ---------- */
+    .col {
+      overflow-y: auto;
+      scrollbar-width: none;
+      margin-bottom: var(--foot);
+      min-height: 0;
+    }
+
+    .col::-webkit-scrollbar {
+      display: none;
+    }
+
+    .col-left {
+      border-right: 2px solid var(--rule);
+      padding: var(--col-pad-top) var(--col-pad-side) 40px;
+    }
+
+    .col-right {
+      border-left: 2px solid var(--rule);
+      padding: var(--col-pad-top) var(--col-pad-side) 40px;
+    }
+
+    .col-main {
+      padding: 0 4.5%;
+      position: relative;
+    }
+
+    /* 페이지 전환 페이드 */
+    .fade {
+      animation: fade .45s ease both;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ---------- 공통 리스트(가는 선) ---------- */
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .list li {
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .list li>a,
+    .list li>span {
+      display: block;
+      padding: 12px 2px;
+      font-size: 14px;
+      line-height: 1.45;
+      transition: color .2s;
+    }
+
+    .list li>a:hover {
+      color: var(--active);
+    }
+
+    .list li.active {
+      border-bottom: 2px solid var(--active);
+    }
+
+    .list li.active>a {
+      color: var(--active);
+    }
+
+    .group+.group {
+      margin-top: 56px;
+    }
+
+    .group-h {
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      opacity: .7;
+      margin: 0 0 10px;
+    }
+
+    .side-title {
+      text-align: center;
+      font-size: 22px;
+      margin: 0 0 30px;
+      font-weight: 400;
+    }
+
+    /* ---------- 빈 박스 (placeholder) ---------- */
+    .ph {
+      width: 100%;
+      border: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 1.4vw, 22px);
+      color: var(--fg);
+    }
+
+    .ratio {
+      position: relative;
+      width: 100%;
+    }
+
+    .ratio>iframe,
+    .ratio>video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ---------- HOME : 동심원 ---------- */
+    .home {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home .home-media {
+      width: min(70%, 900px);
+    }
+
+    .rings {
+      width: clamp(160px, 17.5vw, 300px);
+      aspect-ratio: 1;
+      filter: blur(.4px) drop-shadow(0 0 10px rgba(20, 0, 120, .35));
+    }
+
+    .rings circle {
+      fill: none;
+      transform-origin: 150px 150px;
+    }
+
+    .rings .r1 {
+      animation: spin 60s linear infinite;
+    }
+
+    .rings .r2 {
+      animation: spin 45s linear infinite reverse;
+    }
+
+    .rings .r3 {
+      animation: spin 80s linear infinite;
+    }
+
+    .rings .core {
+      fill: #1c08b4;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes breathe {
+      50% {
+        transform: scale(1.12);
+        opacity: .75;
+      }
+    }
+
+    /* ========== [9] Works·Projects 가운데 본문 (이미지 · 제목 · 설명) ========== */
+    .detail {
+      max-width: var(--detail-max);
+      margin: 0 auto;
+      padding: 6vh 0 12vh;
+      width: 100%;
+    }
+
+    .col-main:has(.detail) {
+      padding: 0 var(--detail-side);
+    }
+
+    .detail .media+.media {
+      margin-top: var(--media-gap);
+    }
+
+    .detail-title {
+      font-size: clamp(18px, 1.6vw, 26px);
+      font-weight: 400;
+      margin: 36px 0 6px 6px;
+    }
+
+    .detail-info {
+      font-size: 13px;
+      opacity: .75;
+      margin: 0 0 0 6px;
+    }
+
+    .detail-text {
+      margin-top: 34px;
+      padding: 18px 6px 0;
+      border-top: 1px solid var(--hair);
+      font-size: var(--detail-text-size);
+      line-height: 1.85;
+    }
+
+    .detail-text p {
+      margin: 0 0 1em;
+    }
+
+    .detail-text a {
+      border-bottom: 1px solid currentColor;
+    }
+
+    /* ---------- Projects 썸네일 ---------- */
+    .thumbs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .thumbs li {
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .thumbs .thumb {
+      border: 1px solid var(--hair);
+      aspect-ratio: 5/3;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+
+    .thumbs .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumbs .thumb .ph {
+      border: 0;
+      height: 100%;
+    }
+
+    .thumbs .cap {
+      display: block;
+      text-align: center;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .thumbs a:hover .cap {
+      color: var(--active);
+    }
+
+    .thumbs li.active {
+      border-bottom: 2px solid var(--active);
+    }
+
+    .thumbs li.active .thumb {
+      border: 2px solid var(--active);
+    }
+
+    .thumbs li.active .cap {
+      color: var(--active);
+    }
+
+    /* ---------- 오른쪽 인덱스 ---------- */
+    .related {
+      margin-bottom: 64px;
+    }
+
+    .related .list li>a {
+      text-align: center;
+    }
+
+    .gindex .group-h {
+      text-align: center;
+    }
+
+    .gindex .list li>a {
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* ---------- ABOUT ---------- */
+    .about {
+      padding: 8vh 0 10vh;
+      width: 100%;
+    }
+
+    .intro {
+      width: var(--intro-width);
+      margin-left: 3.5%;
+    }
+
+    .intro-h {
+      display: flex;
+      align-items: center;
+      gap: 4%;
+      font-size: 22px;
+      margin: 0 0 22px;
+      font-weight: 400;
+    }
+
+    .intro-h::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--hair);
+    }
+
+    .intro p {
+      margin: 0 0 var(--intro-gap);
+      padding: 0;
+      line-height: var(--intro-line-h);
+    }
+
+    .collage {
+      margin-top: 9vh;
+    }
+
+    .collage figure {
+      margin: 0;
+      position: relative;
+    }
+
+    .cv .list li>span {
+      font-size: 13px;
+      padding: 9px 2px;
+    }
+
+    .links .list li>a {
+      text-align: center;
+      font-size: 17px;
+      padding: 18px 2px;
+    }
+
+    /* 링크가 아닌 항목(메일 주소 등) */
+    .links .list li>span {
+      text-align: center;
+      font-size: 17px;
+      padding: 18px 2px;
+    }
+
+    /* 메일 주소: 칸 너비에 맞춰 글씨가 줄어들어 밑줄을 넘지 않음 */
+    .links .list,
+    .gindex .list,
+    .related .list {
+      container-type: inline-size;
+    }
+
+    .links .list li>.email,
+    .list li>.email.email {
+      white-space: nowrap;
+      font-size: 13px;
+      font-size: min(15px, 7.6cqw);
+    }
+
+    /* ---------- 같은 크기로 맞추는 이미지 (media 에 fit: "cover") ---------- */
+    .media.fit>img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 한글이 단어 중간에서 끊기지 않게 */
+    body {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .col-left { grid-column: 1; grid-row: 2; }
+    .col-main { grid-column: 2; grid-row: 2; }
+    .col-right { grid-column: 3; grid-row: 2; }
+    .stage, .topblur { display: none; }
+
+    /* ========== [8] 좌·우 목록 : 왼쪽은 왼쪽 정렬, 오른쪽은 오른쪽 정렬 (밑줄 유지) ========== */
+    .col-left { text-align: left; }
+    .col-right { text-align: right; }
+
+    .col .list li>a,
+    .col .list li>span,
+    .col .side-title,
+    .col .group-h,
+    .col .thumbs .cap { text-align: inherit; }
+
+    /* ========== [10] 가운데 무대 : 부드러운 가장자리 · 상단 그라데이션 ==========
+       ⚠️ 가운데에 단색 흰 상자 + 그림자를 쓰면 경계선이 보입니다. 투명도 마스크 방식을 유지하세요. */
+    @media (min-width: 821px) {
+      .col-left,
+      .col-right {
+        border: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .col-main { z-index: 1; }
+
+      .stage {
+        display: block;
+        grid-column: 2;
+        grid-row: 1 / -1;
+        position: relative;
+        min-height: 0;
+        pointer-events: none;
+      }
+
+      /* ---------- About · 메인 : 위아래 끝이 서서히 사라지는 흐린 선 ---------- */
+      .stage::before,
+      .stage::after {
+        content: "";
+        position: absolute;
+        top: var(--head);
+        bottom: var(--foot);
+        width: 36px;
+        background: linear-gradient(90deg,
+            transparent, rgba(255, 255, 255, .06) 25%, rgba(255, 255, 255, .22) 40%,
+            rgba(255, 255, 255, .85) 50%,
+            rgba(255, 255, 255, .22) 60%, rgba(255, 255, 255, .06) 75%, transparent);
+        -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .35) calc(var(--line-end) / 2), #000 var(--line-end),
+            #000 calc(100% - var(--line-end)), rgba(0, 0, 0, .35) calc(100% - var(--line-end) / 2), transparent);
+        mask-image: linear-gradient(transparent, rgba(0, 0, 0, .35) calc(var(--line-end) / 2), #000 var(--line-end),
+            #000 calc(100% - var(--line-end)), rgba(0, 0, 0, .35) calc(100% - var(--line-end) / 2), transparent);
+      }
+
+      .stage::before { left: -18px; }
+      .stage::after { right: -18px; }
+
+      /* ---------- Works · Projects : 흰 배경 ---------- */
+      html:is([data-page="works"], [data-page="projects"]) .stage::after { display: none; }
+
+      html:is([data-page="works"], [data-page="projects"]) .stage::before {
+        left: calc(-1 * var(--edge-out));
+        right: calc(-1 * var(--edge-out));
+        width: auto;
+        top: 0;
+        bottom: 0;
+        background: #fff;
+        /* 마스크 2장(좌우 × 상하)을 겹쳐 네 방향 모두 부드럽게 */
+        --x: linear-gradient(90deg,
+            transparent, rgba(0, 0, 0, .05) calc(var(--edge-soft) * .18), rgba(0, 0, 0, .2) calc(var(--edge-soft) * .34),
+            rgba(0, 0, 0, .5) calc(var(--edge-soft) * .5), rgba(0, 0, 0, .8) calc(var(--edge-soft) * .66),
+            rgba(0, 0, 0, .95) calc(var(--edge-soft) * .82), #000 var(--edge-soft),
+            #000 calc(100% - var(--edge-soft)), rgba(0, 0, 0, .95) calc(100% - var(--edge-soft) * .82),
+            rgba(0, 0, 0, .8) calc(100% - var(--edge-soft) * .66), rgba(0, 0, 0, .5) calc(100% - var(--edge-soft) * .5),
+            rgba(0, 0, 0, .2) calc(100% - var(--edge-soft) * .34), rgba(0, 0, 0, .05) calc(100% - var(--edge-soft) * .18),
+            transparent);
+        --y: linear-gradient(transparent calc(var(--head) - var(--fade-up)),
+            rgba(0, 0, 0, .12) calc(var(--head) - var(--fade-up) * .6), rgba(0, 0, 0, .45) calc(var(--head) - var(--fade-up) * .1),
+            rgba(0, 0, 0, .74) calc(var(--head) + var(--fade-down) * .3), rgba(0, 0, 0, .89) calc(var(--head) + var(--fade-down) * .7),
+            rgba(0, 0, 0, .97) calc(var(--head) + var(--fade-down) * 1.1), #000 calc(var(--head) + var(--fade-down) * 1.5));
+        -webkit-mask-image: var(--x), var(--y);
+        -webkit-mask-composite: source-in;
+        mask-image: var(--x), var(--y);
+        mask-composite: intersect;
+      }
+
+      /* 이미지·글이 위로 올라가며 투명해짐 (스크롤 영역은 화면 맨 위까지) */
+      html:is([data-page="works"], [data-page="projects"]) .col-main {
+        grid-row: 1 / -1;
+        margin: 0;
+        --fg: #17151f;
+        --hair: rgba(23, 21, 31, .22);
+        --active: var(--bg);
+        color: var(--fg);
+        -webkit-mask-image: linear-gradient(transparent calc(var(--head) - var(--fade-up)),
+            rgba(0, 0, 0, .2) calc(var(--head) - var(--fade-up) * .35), rgba(0, 0, 0, .65) var(--head),
+            rgba(0, 0, 0, .87) calc(var(--head) + var(--fade-down) * .5), rgba(0, 0, 0, .97) calc(var(--head) + var(--fade-down) * .9),
+            #000 calc(var(--head) + var(--fade-down) * 1.3));
+        mask-image: linear-gradient(transparent calc(var(--head) - var(--fade-up)),
+            rgba(0, 0, 0, .2) calc(var(--head) - var(--fade-up) * .35), rgba(0, 0, 0, .65) var(--head),
+            rgba(0, 0, 0, .87) calc(var(--head) + var(--fade-down) * .5), rgba(0, 0, 0, .97) calc(var(--head) + var(--fade-down) * .9),
+            #000 calc(var(--head) + var(--fade-down) * 1.3));
+      }
+
+      html:is([data-page="works"], [data-page="projects"]) .detail {
+        padding-top: calc(var(--head) + var(--fade-down) * 1.5);
+      }
+
+      /* 사라지는 구간의 흐림. 위쪽 끝은 화면 끝, 아래쪽 끝은 마스크로 0 → 경계선 없음 */
+      html:is([data-page="works"], [data-page="projects"]) .topblur {
+        display: block;
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: start;
+        justify-self: center;
+        width: min(calc(100% - 2 * var(--detail-side)), var(--detail-max));
+        height: calc(var(--head) + var(--fade-down));
+        z-index: 2;
+        pointer-events: none;
+        -webkit-backdrop-filter: blur(var(--top-blur));
+        backdrop-filter: blur(var(--top-blur));
+        -webkit-mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .3) 75%, rgba(0, 0, 0, .08) 90%, transparent);
+        mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .3) 75%, rgba(0, 0, 0, .08) 90%, transparent);
+      }
+
+      header { grid-row: 1; z-index: 4; pointer-events: none; }
+      header a { pointer-events: auto; }
+    }
+
+    /* ========== [11] 글로우 : 오른쪽 "목록" 글자에만 (상단 Index 에는 적용 안 함) ========== */
+    .col-right .list li>a,
+    .col-right .list li>span {
+      text-shadow: var(--glow);
+    }
+
+    .col-right .list li>a:hover {
+      text-shadow: 0 0 4px #fff, 0 0 14px #fff, 0 0 26px #fff;
+      color: #fff;
+    }
+
+    /* ---------- 사진집(Book) 뷰어 ---------- */
+    .book-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: var(--r, 3/2);
+      /* 원본 페이지 비율과 동일 */
+      background: #fff;
+      overflow: hidden;
+      cursor: zoom-in;
+      touch-action: pan-y;
+    }
+
+    .book-frame img,
+    #lb-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      visibility: hidden;
+      /* 페이지는 전환 효과 없이 바로 교체(점프컷) */
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .book-frame img.on,
+    #lb-frame img.on {
+      visibility: visible;
+    }
+
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-style: italic;
+      opacity: .55;
+      /* 작고 흐린 안내 문구 */
+      letter-spacing: .02em;
+    }
+
+    .book-count {
+      font-style: normal;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 라이트박스: 원래 페이지 위에 겹쳐 뜨고, 뒤 화면이 블러 처리됨 */
+    #lb {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      visibility: hidden;
+      pointer-events: none;
+      background: rgba(10, 6, 70, 0);
+      -webkit-backdrop-filter: blur(0) brightness(1);
+      backdrop-filter: blur(0) brightness(1);
+      transition: background .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease, visibility 0s .45s;
+    }
+
+    #lb.open {
+      visibility: visible;
+      pointer-events: auto;
+      background: rgba(10, 6, 70, .12);
+      -webkit-backdrop-filter: blur(8px) brightness(.8);
+      /* 뒤의 선·텍스트가 흐릿하게 비쳐 보이도록 블러는 약하게 */
+      backdrop-filter: blur(8px) brightness(.8);
+      transition: background .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease;
+    }
+
+    #lb-frame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(86vw, calc(80vh * var(--rn, 1.414)));
+      /* 화면 여백 + 원본 비율 */
+      aspect-ratio: var(--rn, 1.414);
+      background: #fff;
+      transform: translate(-50%, -50%) scale(.985);
+      opacity: 0;
+      transition: opacity .4s ease, transform .4s ease;
+      box-shadow: 0 0 36px 8px rgba(0, 0, 0, .32), 0 18px 90px 22px rgba(0, 0, 0, .38);
+      /* 번진 그림자 */
+      touch-action: pan-y;
+    }
+
+    #lb.open #lb-frame {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #lb-back {
+      position: absolute;
+      top: 2vh;
+      left: 2vw;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: none;
+      color: #fff;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: .85;
+      text-shadow: 0 0 12px rgba(0, 0, 0, .5);
+      transition: opacity .2s, transform .2s;
+    }
+
+    #lb-back:hover {
+      opacity: 1;
+      transform: translateX(-3px);
+    }
+
+    #lb-count {
+      position: absolute;
+      bottom: 2.6vh;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: .08em;
+      opacity: .8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 820px) {
+      #lb-frame {
+        width: min(94vw, calc(76vh * var(--rn, 1.414)));
+      }
+    }
+
+    /* ========== [12] 모바일 ========== */
+    @media (max-width: 820px) {
+      body {
+        overflow: auto;
+      }
+
+      .site {
+        height: auto;
+        display: block;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        display: flex;
+        justify-content: space-between;
+        padding: 22px 20px;
+        gap: 10px;
+      }
+
+      header .nav[data-nav="works"],
+      header .nav[data-nav="projects"],
+      header .nav[data-nav="about"],
+      header .nav-index {
+        position: static;
+        transform: none;
+        width: auto;
+        text-align: left;
+        left: auto;
+        right: auto;
+      }
+
+      .nav {
+        font-size: 14px;
+      }
+
+      .nav-index {
+        font-size: 17px;
+      }
+
+      .col {
+        margin: 0;
+        overflow: visible;
+      }
+
+      .col-left,
+      .col-right {
+        border: 0;
+        padding: 24px 20px;
+      }
+
+      .col-left {
+        border-bottom: 2px solid var(--rule);
+      }
+
+      .col-right {
+        border-top: 2px solid var(--rule);
+      }
+
+      .col-left:empty,
+      .col-right:empty {
+        display: none;
+      }
+
+      .home {
+        height: 70vh;
+      }
+
+      .col-main:has(.detail) {
+        padding: 0;
+      }
+
+      html:is([data-page="works"], [data-page="projects"]) .col-main {
+        --fg: #17151f;
+        --hair: rgba(23, 21, 31, .22);
+        color: var(--fg);
+        background: #fff;
+      }
+
+      .detail {
+        width: 100%;
+        padding: 30px 20px 50px;
+      }
+
+      .thumbs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .thumbs li {
+        margin: 0;
+      }
+
+      .intro {
+        width: auto;
+        margin: 0 20px;
+      }
+
+      .collage figure {
+        width: auto !important;
+        margin: 0 20px 16px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 사진집 라이트박스 (클릭하면 크게 보기) -->
+  <div id="lb" aria-hidden="true">
+    <button id="lb-back" aria-label="뒤로가기">&#8592;</button>
+    <div id="lb-frame"></div>
+    <span id="lb-count"></span>
+  </div>
+
+  <div class="site">
+    <header>
+      <a class="nav" data-nav="works" href="#/works">Works</a>
+      <a class="nav" data-nav="projects" href="#/projects">Projects</a>
+      <a class="nav" data-nav="about" href="#/about">About</a>
+      <a class="nav nav-index" href="#/">Index</a>
+    </header>
+    <div class="stage" aria-hidden="true"></div><!-- 가운데 흰 배경 / 흐린 선 [10] -->
+    <aside class="col col-left" id="left"></aside>
+    <main class="col col-main" id="main"></main>
+    <div class="topblur" aria-hidden="true"></div><!-- 상단 흐림 [10] -->
+    <aside class="col col-right" id="right"></aside>
+  </div>
+
+  <script>
+    /* ===================== 사진집 뷰어 (수정할 필요 없음) =====================
+       • 작업 페이지: 좌우 스크롤/스와이프 → 다음 장이 바로 교체(점프컷), 클릭 → 크게 보기
+       • 크게 보기: 우측 클릭=다음 장, 좌측 클릭=이전 장, ← → 키, 스와이프, Esc 또는 ← 버튼으로 닫기 */
+    const BOOKS = [];
+    const bookPages = m => (window.BOOK_DATA || {})[m.folder] ||
+      Array.from({ length: m.count }, (_, i) => `${m.folder}/p-${String(i + 1).padStart(2, "0")}.jpg`);
+
+    function bookHTML(m) {
+      const pages = bookPages(m), id = BOOKS.push({ pages, i: 0, ratio: m.ratio || "3/2", pre: {} }) - 1;
+      return `<div class="media book" data-book="${id}">
+        <div class="book-frame" style="--r:${esc(m.ratio || "3/2")}">${pages.map((s, k) =>
+        `<img src="${esc(s)}" alt="${esc(m.title || "")} ${k + 1}" draggable="false"${k === 0 ? ' class="on"' : ""}>`).join("")}</div>
+        <div class="book-meta"><span>${esc(m.label || "")}</span><span class="book-count">1 / ${pages.length}</span></div></div>`;
+    }
+
+    (function () {
+      const lb = document.getElementById("lb"), frame = document.getElementById("lb-frame"),
+        count = document.getElementById("lb-count");
+      let cur = null, lbImgs = [];
+
+      function setPage(id, i) {
+        const b = BOOKS[id]; i = Math.max(0, Math.min(b.pages.length - 1, i));
+        if (i === b.i) return;
+        b.i = i;
+        const el = document.querySelector(`.book[data-book="${id}"]`);
+        if (el) {
+          el.querySelectorAll(".book-frame img").forEach((x, k) => x.classList.toggle("on", k === i));
+          el.querySelector(".book-count").textContent = `${i + 1} / ${b.pages.length}`;
+        }
+        if (cur && cur.id === id) {
+          lbImgs.forEach((x, k) => x.classList.toggle("on", k === i));
+          count.textContent = `${i + 1} / ${b.pages.length}`;
+        }
+        [i - 2, i - 1, i + 1, i + 2].forEach(k => {          // 이웃 페이지 미리 디코딩 → 끊김 없이 바로 표시
+          if (b.pages[k] && !b.pre[k]) { const im = b.pre[k] = new Image(); im.src = b.pages[k]; im.decode && im.decode().catch(() => { }); }
+        });
+      }
+      const flip = (id, d) => setPage(id, BOOKS[id].i + d);
+
+      function open(id) {
+        const b = BOOKS[id], t = document.querySelector(`.book[data-book="${id}"] .book-frame img`);
+        const [w, h] = b.ratio.split("/").map(Number);
+        frame.style.setProperty("--rn", t && t.naturalWidth ? t.naturalWidth / t.naturalHeight : w / (h || 1));
+        frame.innerHTML = b.pages.map((s, k) => `<img src="${esc(s)}" alt="" draggable="false"${k === b.i ? ' class="on"' : ""}>`).join("");
+        lbImgs = [...frame.children]; cur = { id };
+        count.textContent = `${b.i + 1} / ${b.pages.length}`;
+        lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+      }
+      function close() { if (!cur) return; lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); cur = null; }
+
+      /* 클릭 */
+      document.addEventListener("click", e => {
+        const f = e.target.closest(".book-frame");
+        if (f) open(+f.parentElement.dataset.book);
+      });
+      frame.addEventListener("click", e => {                 // 우측=다음, 좌측=이전
+        const r = frame.getBoundingClientRect();
+        flip(cur.id, e.clientX > r.left + r.width / 2 ? 1 : -1);
+      });
+      frame.addEventListener("mousemove", e => {
+        const r = frame.getBoundingClientRect(); frame.style.cursor = e.clientX > r.left + r.width / 2 ? "e-resize" : "w-resize";
+      });
+      lb.addEventListener("click", e => { if (e.target === lb) close(); });
+      document.getElementById("lb-back").addEventListener("click", close);
+
+      /* 트랙패드/휠: 제스처 한 번에 한 장씩 (관성 스크롤은 무시) */
+      let quiet = 0, acc = 0;
+      document.addEventListener("wheel", e => {
+        const f = e.target.closest(".book-frame"), inLb = cur && lb.contains(e.target);
+        if (!f && !inLb) return;
+        const dx = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : (inLb ? e.deltaY : 0);
+        if (!dx) return;                                    // 작업 페이지의 세로 스크롤은 그대로 동작
+        e.preventDefault();
+        const t = performance.now();
+        if (t < quiet) { quiet = t + 140; return; }
+        acc += dx;
+        if (Math.abs(acc) > 24) {
+          flip(inLb ? cur.id : +f.parentElement.dataset.book, acc > 0 ? 1 : -1);
+          acc = 0; quiet = t + 140;
+        }
+      }, { passive: false });
+
+      /* 터치 스와이프 */
+      let sx = null;
+      document.addEventListener("touchstart", e => { sx = e.target.closest(".book-frame, #lb-frame") ? e.touches[0].clientX : null; }, { passive: true });
+      document.addEventListener("touchend", e => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) < 40) return;
+        const f = e.target.closest(".book-frame");
+        const id = cur ? cur.id : f && +f.parentElement.dataset.book;
+        if (id !== null && id !== undefined) flip(id, dx < 0 ? 1 : -1);
+      });
+
+      /* 키보드 */
+      document.addEventListener("keydown", e => {
+        if (!cur) return;
+        if (e.key === "Escape") close();
+        else if (e.key === "ArrowRight") flip(cur.id, 1);
+        else if (e.key === "ArrowLeft") flip(cur.id, -1);
+      });
+    })();
+
+  </script>
+
+  <script>
+    /* ===================== 렌더링 (수정할 필요 없음) ===================== */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const ext = url => /^https?:/.test(url || "") ? ' target="_blank" rel="noopener"' : "";
+
+    /* 제목: <br> 은 줄바꿈으로 처리하고, <br> 앞의 제목명은 이탤릭체로 표시 */
+    function titleHTML(t) {
+      const parts = String(t ?? "").split(/<br\s*\/?>/i).map(esc);
+      if (parts.length > 1) parts[0] = `<em>${parts[0]}</em>`;
+      return parts.join("<br>");
+    }
+
+    function placeholder(label, ratio) {
+      return `<div class="ph" style="aspect-ratio:${ratio || "16/10"}">${esc(label || "이미지")}</div>`;
+    }
+    function media(m) {
+      if (!m) return "";
+      const r = m.ratio || "16/9";
+      const has = m.src || m.id || m.folder;
+      if (!has) return `<div class="media">${placeholder(m.label, m.ratio)}</div>`;
+      switch (m.type) {
+        case "video":
+          return `<div class="media"><video src="${esc(m.src)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""}
+              ${m.controls === false ? "" : "controls"} ${m.autoplay === false ? "" : "autoplay"} muted loop playsinline></video></div>`;
+        case "vimeo":
+          return `<div class="media ratio" style="aspect-ratio:${r}"><iframe src="https://player.vimeo.com/video/${esc(m.id)}?dnt=1"
+              allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+        case "youtube":
+          return `<div class="media ratio" style="aspect-ratio:${r}"><iframe src="https://www.youtube-nocookie.com/embed/${esc(m.id)}"
+              allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+        case "embed":
+          return `<div class="media ratio" style="aspect-ratio:${r}"><iframe src="${esc(m.src)}" allowfullscreen loading="lazy"></iframe></div>`;
+        case "book":
+          return bookHTML(m);
+        default:
+          if (m.fit) return `<div class="media fit" style="aspect-ratio:${r}"><img src="${esc(m.src)}" alt="${esc(m.alt || "")}" style="object-fit:${esc(m.fit)}" loading="lazy"></div>`;
+          return `<div class="media"><img src="${esc(m.src)}" alt="${esc(m.alt || "")}" loading="lazy"></div>`;
+      }
+    }
+    // url 이 비어 있으면("") 링크 없이 글자만 표시합니다.
+    const linkList = items => `<ul class="list">${(items || []).map(i => {
+      const cls = String(i.label).includes("@") ? ' class="email"' : "";
+      return i.url
+        ? `<li><a${cls} href="${esc(i.url)}"${ext(i.url)}>${esc(i.label)}</a></li>`
+        : `<li><span${cls}>${esc(i.label)}</span></li>`;
+    }).join("")}</ul>`;
+
+    function rings() {
+      return `<svg class="rings" viewBox="0 0 300 300" aria-hidden="true">
+    <g stroke="#1c08b4">
+      <circle class="r1" cx="150" cy="150" r="138" stroke-width="16" stroke-dasharray="1.2 1.6" opacity=".85"/>
+      <circle class="r2" cx="150" cy="150" r="121" stroke-width="3"  stroke-dasharray="1 2.4"   opacity=".9"/>
+      <circle class="r1" cx="150" cy="150" r="113" stroke-width="6"  stroke-dasharray="1 1.4"   opacity=".7"/>
+      <circle class="r3" cx="150" cy="150" r="70"  stroke-width="20" stroke-dasharray="1.2 1.3" opacity=".9"/>
+      <circle class="r2" cx="150" cy="150" r="56"  stroke-width="3"  stroke-dasharray="1 2.2"   opacity=".8"/>
+      <circle class="core" cx="150" cy="150" r="25" fill="#1c08b4" stroke="none" opacity=".9"/>
+    </g></svg>`;
+    }
+
+    /* ---------- 페이지 ---------- */
+    function renderHome() {
+      $("left").innerHTML = ""; $("right").innerHTML = "";
+      const m = SITE.home && SITE.home.media;
+      $("main").innerHTML = `<div class="home fade">${m ? `<div class="home-media">${media(m)}</div>` : rings()}</div>`;
+    }
+
+    function renderAbout() {
+      const a = SITE.about;
+      $("left").innerHTML = `<div class="cv fade"><h2 class="side-title">CV</h2>${a.cv.map(g => `<div class="group">${g.heading ? `<p class="group-h">${esc(g.heading)}</p>` : ""}
+      <ul class="list">${g.items.map(t => `<li><span>${t}</span></li>`).join("")}</ul></div>`).join("")}</div>`;
+      $("main").innerHTML = `<div class="about fade">
+      <section class="intro"><h2 class="intro-h">소개글</h2>${a.intro.map(p => `<p>${p}</p>`).join("")}</section>
+      <section class="collage">${(a.images || []).map(im =>
+        `<figure style="width:${im.width || 40}%; margin-left:${im.x || 0}%; margin-top:${im.y || 0}%">${media(im)}</figure>`).join("")}
+      </section></div>`;
+      $("right").innerHTML = `<div class="links fade"><h2 class="side-title">외부 링크</h2>${linkList(a.links)}</div>`;
+    }
+
+    function renderCollection(kind, slug) {
+      const items = SITE[kind] || [];
+      if (!items.length) { $("left").innerHTML = $("right").innerHTML = ""; $("main").innerHTML = ""; return; }
+      const cur = items.find(i => i.slug === slug) || items[0];
+      if (slug && cur.slug !== slug) console.warn(`[SITE] "${slug}" 슬러그를 찾지 못해 첫 번째 항목을 표시합니다. slug 철자를 확인하세요.`);
+
+      // 왼쪽
+      if (kind === "projects") {
+        $("left").innerHTML = `<ul class="thumbs fade">${items.map(i => `
+      <li class="${i === cur ? "active" : ""}"><a href="#/projects/${encodeURIComponent(i.slug)}">
+        <div class="thumb">${i.thumb ? `<img src="${esc(i.thumb)}" alt="" loading="lazy">` : `<div class="ph">이미지</div>`}</div>
+        <span class="cap">${titleHTML(i.title)}, (${esc(i.year)})</span></a></li>`).join("")}</ul>`;
+      } else {
+        $("left").innerHTML = `<ul class="list fade">${items.map(i => `
+      <li class="${i === cur ? "active" : ""}"><a href="#/works/${encodeURIComponent(i.slug)}">${titleHTML(i.title)}</a></li>`).join("")}</ul>`;
+      }
+
+      // 가운데
+      $("main").innerHTML = `<article class="detail fade">
+      ${(cur.media || []).map(media).join("")}
+      <div class="detail-body">
+        <div class="detail-head">
+          <h1 class="detail-title">${titleHTML(cur.title)}, (${esc(cur.year)})</h1>
+          ${cur.info ? `<p class="detail-info">${cur.info}</p>` : ""}
+        </div>
+        <div class="detail-text">${(cur.text || []).map(p => `<p>${p}</p>`).join("")}</div>
+      </div>
+    </article>`;
+      $("main").scrollTop = 0;
+
+      // 오른쪽
+      const rel = (cur.related && cur.related.length) ? `<div class="related">${linkList(cur.related)}</div>` : "";
+      const gi = (SITE.index || []).map(g => `<div class="group"><p class="group-h">${esc(g.heading)}</p>${linkList(g.items)}</div>`).join("");
+      $("right").innerHTML = rel || gi ? `<div class="fade">${rel}<div class="gindex">${gi}</div></div>` : "";
+    }
+
+    /* ---------- 라우터 (#/works/slug) ---------- */
+    function route() {
+      const [page, rawSlug] = location.hash.replace(/^#\/?/, "").split("/");
+      let slug = rawSlug || ""; try { slug = decodeURIComponent(slug); } catch (e) { }
+      // 페이지 이름 표시 → CSS 에서 Works·Projects 만 흰 배경
+      document.documentElement.dataset.page = ["works", "projects", "about"].includes(page) ? page : "home";
+      document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
+      $("main").scrollTop = 0;
+      if (page === "about") renderAbout();
+      else if (page === "works" || page === "projects") renderCollection(page, slug);
+      else renderHome();
+    }
+    ["works", "projects"].forEach(k => {                  // slug 오류 자동 점검 (콘솔에 경고)
+      const seen = new Set();
+      (SITE[k] || []).forEach(i => {
+        if (!/^[A-Za-z0-9_-]+$/.test(i.slug)) console.warn(`[SITE] ${k}: slug "${i.slug}" 은 영문·숫자·-·_ 만 사용하세요.`);
+        if (seen.has(i.slug)) console.warn(`[SITE] ${k}: slug "${i.slug}" 가 중복되었습니다.`);
+        seen.add(i.slug);
+      });
+    });
+    document.title = SITE.artist;
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+
+</body>
+
+</html>
