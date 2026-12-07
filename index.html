@@ -674,6 +674,32 @@
       justify-content: center;
     }
 
+    /* 메인 하단 이름 : 처음엔 안 보이다가 은은하게 나타나 그대로 유지 (지연 1.2초 · 페이드 2.4초) */
+    .home { position: relative; }
+    .home-name {
+      position: absolute;
+      left: 0; right: 0;
+      /* 로고(동심원) 바로 아래, 로고 중앙선에 맞춰 가운데 정렬 */
+      top: calc(50% + clamp(160px, 17.5vw, 300px) / 2 + clamp(26px, 3.4vw, 48px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 1vw, 16px);
+      text-align: center;
+      color: #fff;
+      pointer-events: none;
+      opacity: 0;
+      animation: nameIn 2.4s ease 1.2s forwards;
+    }
+    .home-name .ko { font-size: clamp(16px, 1.45vw, 23px); letter-spacing: .14em; }
+    .home-name .en { font-family: var(--nav-font); font-size: clamp(13px, 1.1vw, 17px); letter-spacing: .26em; text-transform: uppercase; }
+    @keyframes nameIn { to { opacity: .92; } }
+    @media (prefers-reduced-motion: reduce) { .home-name { animation-duration: .01s; animation-delay: 0s; } }
+
+    /* About 가운데 작가명 : CV · Contact 제목과 같은 열·같은 크기, 영문은 약간 작게 다음 줄 */
+    .about-name { margin: 6px 0 34px; line-height: 1.4; font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif; font-weight: 600; letter-spacing: .06em; }
+    .about-name small { display: block; margin-top: 14px; font-family: var(--body-font); font-size: 16px; font-weight: 700; letter-spacing: .18em; }
+
     .home .home-media {
       width: min(70%, 900px);
     }
@@ -1373,6 +1399,9 @@
       }
     }
 
+    /* CV · Contact 제목 : 각 열의 가운데 정렬 */
+    .col-left .side-title, .col-right .side-title { text-align: center; }
+
     /* ========== [15] 번지점프 글 : 기획 배경·개요 사이 회색 선 없음 ========== */
     .bj-block + .bj-block { border-top: 0; }
 
@@ -1957,7 +1986,8 @@
     function renderHome() {
       $("left").innerHTML = ""; $("right").innerHTML = "";
       const m = SITE.home && SITE.home.media;
-      $("main").innerHTML = `<div class="home fade">${m ? `<div class="home-media">${media(m)}</div>` : rings()}</div>`;
+      $("main").innerHTML = `<div class="home fade">${m ? `<div class="home-media">${media(m)}</div>` : rings()}
+        <div class="home-name" aria-label="박지인 PARK JIIN"><span class="ko">박지인</span><span class="en">PARK JIIN</span></div></div>`;
     }
 
     // CV 한 줄: 맨 앞 연도를 따로 떼어 줄바꿈돼도 글자 시작선이 맞음
@@ -2006,6 +2036,7 @@
       $("left").innerHTML = `<div class="cv fade"><h2 class="side-title">CV</h2>${a.cv.map(g => `<div class="group">${g.heading ? `<p class="group-h">${esc(g.heading)}</p>` : ""}
       <ul class="list">${g.items.map(cvItem).join("")}</ul></div>`).join("")}</div>`;
       $("main").innerHTML = `<div class="about fade">
+      <h2 class="side-title about-name">박지인<small>PARK JIIN</small></h2>
       <section class="intro">${a.intro.map(p => `<p>${p}</p>`).join("")}</section>
       <section class="collage">${(a.images || []).map(im => {
         const st = `width:${im.width || 40}%; margin-left:${im.x || 0}%; margin-top:${im.y || 0}%`;
